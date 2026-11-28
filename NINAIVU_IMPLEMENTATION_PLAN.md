@@ -41,7 +41,7 @@ A family member speaks an errand in their own language ("யாராவது �
 Family      id, name, homeTown, homeLat, homeLng, inviteToken, createdAt
 Member      id, familyId, name, email?, passwordHash?, language (e.g. "ta-IN"), isDemo, createdAt
 Place       id, familyId, name, lat, lng, radiusM, createdAt
-Reminder    id, familyId, createdById, task, placeId, assigneeId? (null = anyone),
+Reminder    id, familyId, createdById, task, taskOriginal, placeId, assigneeId? (null = anyone),
             status OPEN | ACCEPTED | DONE | DECLINED | SNOOZED,
             acceptedById?, transcript?, language, snoozedUntil?, createdAt, updatedAt
 Arrival     id, memberId, placeId, reminderId, createdAt     -- dedupe + 4 h cooldown
@@ -51,11 +51,12 @@ No raw location history is stored: positions are checked against places and disc
 
 ### The errand contract (voice → app)
 
-Every voice or typed errand becomes this shape, validated with zod:
+Every voice or typed errand becomes this shape, validated with zod (`src/server/errands/schema.ts`):
 
 ```ts
 type ErrandDraft = {
-  task: string;              // "buy an egg tray" (kept in the speaker's language too)
+  task: string;              // "buy an egg tray" (normalised, English)
+  taskOriginal: string;      // the task in the speaker's own words / language
   placeQuery: string;        // "Pudupet"
   assigneeName: string|null; // "Appa", or null for anyone
   language: string;          // "ta-IN"
@@ -95,7 +96,7 @@ type ErrandDraft = {
 ### 3. Typed errand → shared list → arrival → accept (whole flow, no voice)
 - Typed form: task, place (Family places dropdown), who (anyone / member).
 - `POST /api/reminders`, list via `GET /api/reminders`, 3 s polling.
-- "Simulate arrival" button: pick a place → `POST /api/arrivals` → server finds open reminders for that place and member → in-app alert card.
+- "Simulate arrival" button: pick a place → `POST /api/arrivals/simulate` → server finds open reminders for that place and member → in-app alert card.
 - Alert buttons: Accept / Done. **First accept wins:** `UPDATE … WHERE status='OPEN'`; others see "Appa is getting it".
 - Arrival dedupe: one alert per reminder per member per 4 h, max 2 per day.
 
@@ -112,11 +113,11 @@ Small, behaviour-level tests (Vitest):
 
 ### 5. Sarvam client (server only)
 - Endpoints, models and language codes were checked on 29 Nov (see [TECH_STACK.md](TECH_STACK.md)): speech-to-text `saaras:v4`, chat `sarvam-105b` with JSON-schema output, text-to-speech `bulbul:v3`; header `api-subscription-key`. Model names live in env with defaults so they can change without code edits.
-- One module, three functions:
-  - `transcribe(audio, langHint?) → { text, language }`
-  - `understand(text, family) → ErrandDraft` (LLM with a strict JSON prompt; family member names and Family places in the prompt; never invent a place or task)
-  - `speak(text, language) → audio`
-- No key → throws `KeyNotSet`; API routes return `503 { code: "SARVAM_KEY_NOT_SET" }`; the UI shows the banner and the typed form.
+- One module (`src/server/sarvam`), three functions (ARCHITECTURE.md §3):
+  - `transcribe(audio, langHint?) → { transcript, languageCode, languageProbability }`
+  - `chatJson(messages, schema, options) → T` (JSON-schema output, re-validated with zod). The errand-extraction prompt that uses it lives in `src/server/voice/prompts.ts` (family member names and Family places in the prompt; never invent a place or task).
+  - `speak(text, language) → { base64, mime }`
+- No key → throws `KeyNotSetError`; API routes return `503 { code: "SARVAM_KEY_NOT_SET" }`; the UI shows the banner and the typed form.
 
 **Done when:** with a key, a script turns a recorded Tamil clip into a valid `ErrandDraft`; without a key, the app still starts and the banner shows.
 
