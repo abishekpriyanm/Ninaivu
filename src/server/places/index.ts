@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { prisma } from "../db";
+import { NotFoundError } from "../errors";
+import { matchFamilyPlace } from "./match";
+import { resetNominatimStateForTesting, searchNominatim } from "./nominatim";
 
 /**
  * places — Family places, place resolution, and OpenStreetMap Nominatim search.
@@ -51,32 +54,95 @@ export type PlaceResolution =
   | { kind: "candidates"; candidates: PlaceSearchResult[] }
   | { kind: "none" };
 
+const PLACE_SELECT = {
+  id: true,
+  familyId: true,
+  name: true,
+  lat: true,
+  lng: true,
+  radiusM: true,
+} as const;
+
+export { resetNominatimStateForTesting as _resetPlacesStateForTesting };
+
 /** The family's saved places, by name. */
 export async function list(familyId: string): Promise<PlaceView[]> {
   return prisma.place.findMany({
     where: { familyId },
-    select: { id: true, familyId: true, name: true, lat: true, lng: true, radiusM: true },
+    select: PLACE_SELECT,
     orderBy: { name: "asc" },
   });
 }
 
 /** Nominatim search biased to the family's home town. Cached; at most 1 upstream request per second. */
 export async function search(familyId: string, query: string): Promise<PlaceSearchResult[]> {
-  void familyId;
-  void query;
-  throw new Error("not implemented");
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  const family = await prisma.family.findUnique({
+    where: { id: familyId },
+    select: { homeLat: true, homeLng: true },
+  });
+  if (!family) throw new NotFoundError("Family");
+
+  return searchNominatim(trimmed, { lat: family.homeLat, lng: family.homeLng });
 }
 
-/** Family places by name first (case/diacritics-insensitive); otherwise Nominatim candidates near home. */
+/** Family places by name first (case/diacritics/transliteration-tolerant); otherwise Nominatim candidates near home. */
 export async function resolve(familyId: string, placeQuery: string): Promise<PlaceResolution> {
-  void familyId;
-  void placeQuery;
-  throw new Error("not implemented");
+  const trimmed = placeQuery.trim();
+  if (!trimmed) return { kind: "none" };
+
+  const familyPlaces = await list(familyId);
+  const matched = matchFamilyPlace(familyPlaces, trimmed);
+  if (matched) return { kind: "family", place: matched };
+
+  const candidates = await search(familyId, trimmed);
+  if (candidates.length === 0) return { kind: "none" };
+  return { kind: "candidates", candidates };
 }
 
-/** Saves a Family place. Radius is clamped by `newPlaceSchema` to 250 m – 2 km. */
+/** Saves a Family place (upserting by family + name). Radius is validated to 250 m – 2 km (default 1000 m). */
 export async function save(familyId: string, place: NewPlace): Promise<PlaceView> {
-  void familyId;
-  void place;
-  throw new Error("not implemented");
+  const parsed = newPlaceSchema.parse(place);
+
+  return prisma.$transaction(async (tx) => {
+    const family = await tx.family.findUnique({
+      where: { id: familyId },
+      select: { id: true },
+    });
+    if (!family) throw new NotFoundError("Family");
+
+    const existing = await tx.place.findFirst({
+      where: {
+        familyId,
+        name: { equals: parsed.name, mode: "insensitive" },
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return tx.place.update({
+        where: { id: existing.id },
+        data: {
+          name: parsed.name,
+          lat: parsed.lat,
+          lng: parsed.lng,
+          radiusM: parsed.radiusM,
+        },
+        select: PLACE_SELECT,
+      });
+    }
+
+    return tx.place.create({
+      data: {
+        familyId,
+        name: parsed.name,
+        lat: parsed.lat,
+        lng: parsed.lng,
+        radiusM: parsed.radiusM,
+      },
+      select: PLACE_SELECT,
+    });
+  });
 }
