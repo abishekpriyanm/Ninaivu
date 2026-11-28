@@ -1,69 +1,90 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { KeyBanner } from "@/components/KeyBanner";
+import { TopBar } from "@/components/TopBar";
+import { languageName } from "@/lib/languages";
+import { getFamily } from "@/server/auth";
+import { DEMO_FAMILY_ID } from "@/server/demo";
+import * as places from "@/server/places";
+import { isSarvamEnabled } from "@/server/sarvam";
 
+/**
+ * `/` — the main screen. A visitor with no session lands on the demo family (never a login wall).
+ * Step 2 adds the reminder list, mic button and "Who am I?" switcher.
+ */
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <TopBar />
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+        <Suspense fallback={<HomeSkeleton />}>
+          <FamilyHome familyId={DEMO_FAMILY_ID} />
+        </Suspense>
       </main>
+    </>
+  );
+}
+
+async function FamilyHome({ familyId }: { familyId: string }) {
+  await connection(); // request-time: the key and the family can change without a rebuild
+  const [family, familyPlaces] = await Promise.all([getFamily(familyId), places.list(familyId)]);
+  const voiceOn = isSarvamEnabled();
+
+  return (
+    <>
+      {!voiceOn && <KeyBanner />}
+
+      <section aria-labelledby="family-heading" className="flex flex-col gap-1">
+        <h1 id="family-heading" className="text-title-lg text-ink">
+          {family.name}
+        </h1>
+        <p className="text-body-md text-body">{family.homeTown}</p>
+      </section>
+
+      <section aria-labelledby="members-heading" className="rounded-xl border border-hairline bg-surface-card p-5">
+        <h2 id="members-heading" className="text-title-sm text-ink">
+          Family
+        </h2>
+        <ul className="mt-2 divide-y divide-hairline">
+          {family.members.map((m) => (
+            <li key={m.id} className="flex min-h-tap items-center justify-between gap-3 py-3">
+              <span className="text-title-md text-ink">{m.name}</span>
+              <span className="text-body-sm text-body">{languageName(m.language)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="places-heading" className="rounded-xl border border-hairline bg-surface-card p-5">
+        <h2 id="places-heading" className="text-title-sm text-ink">
+          Family places
+        </h2>
+        {familyPlaces.length === 0 ? (
+          <p className="mt-2 text-body-md text-body">No places saved yet.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-hairline">
+            {familyPlaces.map((p) => (
+              <li key={p.id} className="flex min-h-tap items-center justify-between gap-3 py-3">
+                <span className="text-title-md text-ink">{p.name}</span>
+                <span className="num text-body-md text-body">{formatRadius(p.radiusM)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
+
+function formatRadius(m: number): string {
+  return m >= 1000 ? `${(m / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : `${m} m`;
+}
+
+function HomeSkeleton() {
+  return (
+    <div aria-busy="true" aria-live="polite" className="flex flex-col gap-6">
+      <p className="text-body-md text-body">Loading your family…</p>
+      <div className="h-40 rounded-xl border border-hairline bg-surface-soft" />
     </div>
   );
 }
