@@ -12,6 +12,7 @@ import type { Actor } from "../types";
  */
 
 export { answerIntentSchema, reminderTextSchema, replyIntentSchema, type AnswerIntent, type ReplyIntent, type ReminderText } from "./schema";
+export { classifyAnswer, classifyReply, understandErrand, writeReminderText, type FamilyContext } from "./understand";
 
 /** Recordings longer than this are rejected (Sarvam REST STT is for < 30 s). */
 export const MAX_RECORDING_MS = 25_000;
