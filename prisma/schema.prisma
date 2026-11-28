@@ -1,0 +1,122 @@
+// Ninaivu data model — ARCHITECTURE.md §4.
+// No location history: positions are never stored. Arrival rows exist only for dedupe + cooldown.
+
+generator client {
+  provider = "prisma-client-js"
+  // native for local dev; Debian (node:22-slim) amd64 + arm64 for the Docker image.
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ReminderStatus {
+  OPEN
+  ACCEPTED
+  DONE
+  DECLINED
+  SNOOZED
+}
+
+model Family {
+  id          String   @id @default(cuid())
+  name        String
+  homeTown    String
+  homeLat     Float
+  homeLng     Float
+  /// Random, rotatable. Shared as /join?token=…
+  inviteToken String   @unique
+  createdAt   DateTime @default(now())
+
+  members   Member[]
+  places    Place[]
+  reminders Reminder[]
+}
+
+model Member {
+  id           String   @id @default(cuid())
+  familyId     String
+  name         String
+  email        String?  @unique
+  passwordHash String?
+  /// BCP-47, one of the 11 Sarvam TTS languages (src/lib/languages.ts)
+  language     String
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  family            Family     @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  remindersCreated  Reminder[] @relation("ReminderCreatedBy")
+  remindersAssigned Reminder[] @relation("ReminderAssignee")
+  remindersAccepted Reminder[] @relation("ReminderAcceptedBy")
+  arrivals          Arrival[]
+
+  @@index([familyId])
+}
+
+model Place {
+  id        String   @id @default(cuid())
+  familyId  String
+  name      String
+  lat       Float
+  lng       Float
+  /// 250 – 2000, default 1000
+  radiusM   Int      @default(1000)
+  createdAt DateTime @default(now())
+
+  family    Family     @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+  arrivals  Arrival[]
+
+  @@index([familyId])
+}
+
+model Reminder {
+  id           String         @id @default(cuid())
+  familyId     String
+  createdById  String
+  placeId      String
+  /// null = anyone in the family
+  assigneeId   String?
+  /// Normalised task (English), e.g. "buy an egg tray"
+  task         String
+  /// Task in the speaker's own words/language
+  taskOriginal String
+  /// Raw speech-to-text transcript (voice errands only)
+  transcript   String?
+  status       ReminderStatus @default(OPEN)
+  acceptedById String?
+  language     String
+  snoozedUntil DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  family     Family    @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdBy  Member    @relation("ReminderCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  place      Place     @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  assignee   Member?   @relation("ReminderAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  acceptedBy Member?   @relation("ReminderAcceptedBy", fields: [acceptedById], references: [id], onDelete: SetNull)
+  arrivals   Arrival[]
+
+  // Family list (polled every 3 s), and the arrival lookup: open reminders at a place.
+  @@index([familyId, createdAt])
+  @@index([placeId, status])
+}
+
+model Arrival {
+  id         String   @id @default(cuid())
+  memberId   String
+  placeId    String
+  reminderId String
+  createdAt  DateTime @default(now())
+
+  member   Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  place    Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  reminder Reminder @relation(fields: [reminderId], references: [id], onDelete: Cascade)
+
+  // Cooldown (last alert for this member + reminder in 4 h) and daily cap (count since midnight).
+  @@index([memberId, reminderId, createdAt])
+  @@index([placeId])
+  @@index([reminderId])
+}
