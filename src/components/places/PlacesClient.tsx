@@ -502,7 +502,10 @@ export function PlacesClient({
         </button>
       </form>
 
-      <div aria-live="polite" className="min-h-6 text-body-md text-ink">
+      <div
+        aria-live="polite"
+        className={statusMessage ? "rounded-lg bg-surface-strong px-4 py-3 text-body-md text-ink" : "sr-only"}
+      >
         {statusMessage}
       </div>
 

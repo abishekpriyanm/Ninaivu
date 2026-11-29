@@ -8,7 +8,7 @@ import { fetchFamily, logOut } from "./client";
 import { textButton } from "./styles";
 
 /**
- * Right side of the top bar: "Family" link, then "Log in" for visitors and demo members,
+ * Right side of the top bar: "Log in" for visitors and demo members,
  * or the member's name + "Log out" for real accounts.
  */
 export function AccountNav() {
@@ -40,9 +40,6 @@ export function AccountNav() {
 
   return (
     <>
-      <Link href="/family" className={textButton}>
-        Family
-      </Link>
       {account ? (
         <>
           <span className="max-w-24 truncate text-body-sm text-ink sm:max-w-40" title={account.name}>

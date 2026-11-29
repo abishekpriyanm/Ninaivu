@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { TopBar } from "@/components/TopBar";
@@ -10,14 +9,7 @@ import * as places from "@/server/places";
 export default function PlacesPage() {
   return (
     <>
-      <TopBar>
-        <Link
-          href="/"
-          className="inline-flex min-h-tap items-center px-2 text-button text-primary hover:text-primary-active"
-        >
-          Reminders
-        </Link>
-      </TopBar>
+      <TopBar />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
         <Suspense fallback={<PlacesSkeleton />}>
           <PlacesContent />

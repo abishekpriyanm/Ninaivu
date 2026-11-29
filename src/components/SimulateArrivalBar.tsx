@@ -21,10 +21,13 @@ export function SimulateArrivalBar({
   if (places.length === 0) return null;
 
   return (
-    <div className="flex w-full flex-col gap-3 border-t border-hairline pt-4">
-      <label htmlFor="simulate-place" className="text-title-sm text-ink">
-        Test arrival at a family place
-      </label>
+    <div className="flex w-full flex-col gap-3 rounded-xl border border-hairline bg-surface-card p-5">
+      <div className="flex flex-col gap-1">
+        <label htmlFor="simulate-place" className="text-title-sm text-ink">
+          Test arrival at a family place
+        </label>
+        <p className="text-body-sm text-body">For demos: pretend you just reached the place.</p>
+      </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <select
           id="simulate-place"

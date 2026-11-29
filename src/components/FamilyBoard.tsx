@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import {
@@ -306,17 +307,8 @@ export function FamilyBoard({
           {statusMessage}
         </div>
 
-        <div className="flex flex-col items-center gap-5 rounded-xl border border-hairline bg-surface-card p-5">
+        <div className="flex flex-col items-center rounded-xl border border-hairline bg-surface-card px-5 py-6">
           <MicButton voiceOn={sarvamEnabled} onOpenTypedForm={() => setIsFormOpen(true)} />
-          <EnableVoiceButton sarvamEnabled={sarvamEnabled} />
-          <SimulateArrivalBar
-            places={places}
-            selectedPlaceId={selectedPlaceId}
-            pending={simulating}
-            onSelectPlace={setSelectedPlaceId}
-            onSimulate={handleSimulateArrival}
-          />
-          <LocationTracker memberId={activeMember.id} onAlerts={handleTrackedAlerts} />
         </div>
 
         {isFormOpen && (
@@ -348,7 +340,7 @@ export function FamilyBoard({
           {reminders.length === 0 ? (
             <div className="rounded-xl border border-hairline bg-surface-card p-5">
               <p className="text-body-md text-body">
-                No errands yet. Tap the button above to add one for your family.
+                No errands yet. Tap the mic above to speak one, or type it.
               </p>
             </div>
           ) : (
@@ -369,10 +361,38 @@ export function FamilyBoard({
           )}
         </section>
 
+        <section aria-labelledby="this-phone-heading" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="this-phone-heading" className="text-title-md text-ink">
+              On this phone
+            </h2>
+            <p className="text-body-md text-body">
+              Reminders for {activeMember.name} when they reach a family place.
+            </p>
+          </div>
+          <EnableVoiceButton sarvamEnabled={sarvamEnabled} />
+          <LocationTracker memberId={activeMember.id} onAlerts={handleTrackedAlerts} />
+          <SimulateArrivalBar
+            places={places}
+            selectedPlaceId={selectedPlaceId}
+            pending={simulating}
+            onSelectPlace={setSelectedPlaceId}
+            onSimulate={handleSimulateArrival}
+          />
+        </section>
+
         <section aria-labelledby="places-heading" className="rounded-xl border border-hairline bg-surface-card p-5">
-          <h2 id="places-heading" className="text-title-sm text-ink">
-            Family places
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="places-heading" className="text-title-sm text-ink">
+              Family places
+            </h2>
+            <Link
+              href="/places"
+              className="inline-flex min-h-tap items-center px-2 text-button text-primary hover:text-primary-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {places.length === 0 ? "Add a place" : "Add or change"}
+            </Link>
+          </div>
           {places.length === 0 ? (
             <p className="mt-2 text-body-md text-body">No places saved yet.</p>
           ) : (

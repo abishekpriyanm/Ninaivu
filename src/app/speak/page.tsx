@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { TopBar } from "@/components/TopBar";
@@ -14,14 +13,7 @@ type SpeakPageProps = {
 export default function SpeakPage({ searchParams }: SpeakPageProps) {
   return (
     <>
-      <TopBar>
-        <Link
-          href="/"
-          className="inline-flex min-h-tap items-center px-2 text-button text-primary hover:text-primary-active"
-        >
-          Reminders
-        </Link>
-      </TopBar>
+      <TopBar />
       <Suspense fallback={<SpeakSkeleton />}>
         <SpeakContent searchParams={searchParams} />
       </Suspense>

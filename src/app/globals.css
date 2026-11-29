@@ -96,6 +96,7 @@
   --spacing-cta: 56px; /* button-pill-cta height, primary actions */
   --spacing-tap: 48px; /* minimum tap target */
   --spacing-mic: 88px; /* mic button */
+  --spacing-tabbar: 64px; /* phone bottom tab bar */
 }
 
 :root {

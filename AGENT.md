@@ -53,7 +53,8 @@ DESIGN.md is a design-system analysis of a marketing site. Use its **tokens and 
 
 | Ninaivu element | DESIGN.md token / component |
 |---|---|
-| Top bar (wordmark, person switcher, Log in) | `top-nav-light`, 64px |
+| Top bar (wordmark, "I am" person switcher, Log in) | `top-nav-light`, 64px |
+| Main navigation (Reminders, Speak, Places, Family) | Text links in the top bar from 640px up; below that a fixed 64px bottom tab bar with 24px icons and labels. Current page marked with `aria-current` |
 | Mic button | circle, `rounded.full`, 88px, `primary`; recording = `primary-active` with a pulsing ring |
 | Primary actions (Save, Accept, Enable voice reminders) | `button-pill-cta` (56px) |
 | Secondary actions (Type instead, Simulate arrival) | `button-secondary-light` |

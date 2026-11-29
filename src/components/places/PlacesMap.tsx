@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import { Circle, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { PlaceSearchResult, PlaceView } from "@/server/places";
@@ -117,8 +117,21 @@ export default function PlacesMap({
     ? [selected.lat, selected.lng]
     : [homeLat, homeLng];
 
+  // MapContainer calls map.remove() on effect cleanup but keeps its context, so when
+  // Next's cacheComponents hides this route in <Activity> and shows it again, layers
+  // re-attach to a destroyed map ("reading 'appendChild'"). Mount the map only while
+  // effects are live, so every reveal builds a fresh Leaflet map.
+  const [effectsLive, setEffectsLive] = useState(false);
+  useEffect(() => {
+    // The re-render is the point: it mounts the map only once effects are live.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEffectsLive(true);
+    return () => setEffectsLive(false);
+  }, []);
+
   return (
-    <div className="h-72 w-full overflow-hidden rounded-xl border border-hairline bg-surface-soft sm:h-80">
+    <div className="relative isolate z-0 h-72 w-full overflow-hidden rounded-xl border border-hairline bg-surface-soft sm:h-80">
+      {effectsLive && (
       <MapContainer
         center={initialCenter}
         zoom={13}
@@ -214,6 +227,7 @@ export default function PlacesMap({
           </>
         )}
       </MapContainer>
+      )}
     </div>
   );
 }

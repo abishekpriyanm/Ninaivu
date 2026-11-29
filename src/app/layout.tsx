@@ -39,7 +39,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-canvas font-sans text-body-md text-ink">{children}</body>
+      <body className="flex min-h-full flex-col bg-canvas pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom))] font-sans text-body-md text-ink sm:pb-0">{children}</body>
     </html>
   );
 }
