@@ -1,8 +1,12 @@
+import { getIronSession } from "iron-session";
+import { cookies } from "next/headers";
 import { z } from "zod";
-import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
+import { DEFAULT_LANGUAGE, isLanguageCode, languageCodeSchema, type LanguageCode } from "@/lib/languages";
 import { prisma } from "../db";
-import { NotFoundError } from "../errors";
+import { DEFAULT_DEMO_MEMBER_ID, DEMO_FAMILY_ID } from "../demo";
+import { ForbiddenError, NotFoundError, UnauthorizedError } from "../errors";
 import type { Actor } from "../types";
+import { sessionOptions, type SessionData } from "./config";
 
 /**
  * auth — sessions, sign-up, login, demo login, families and invites.
@@ -78,10 +82,53 @@ export async function logOut(): Promise<void> {
   throw new Error("not implemented");
 }
 
+const memberSelect = {
+  id: true,
+  familyId: true,
+  name: true,
+  email: true,
+  language: true,
+  isDemo: true,
+} as const;
+
+type MemberRow = {
+  id: string;
+  familyId: string;
+  name: string;
+  email: string | null;
+  language: string;
+  isDemo: boolean;
+};
+
+function toCurrentMember(row: MemberRow): CurrentMember {
+  return {
+    id: row.id,
+    familyId: row.familyId,
+    name: row.name,
+    email: row.email,
+    language: isLanguageCode(row.language) ? row.language : DEFAULT_LANGUAGE,
+    isDemo: row.isDemo,
+  };
+}
+
 /** Starts a session as a seeded demo member (isDemo = true only). Used by the "Who am I?" switcher. */
 export async function demoLogIn(memberId: string): Promise<CurrentMember> {
-  void memberId;
-  throw new Error("not implemented");
+  const member = await prisma.member.findUnique({
+    where: { id: memberId },
+    select: memberSelect,
+  });
+  if (!member) {
+    throw new NotFoundError("Member");
+  }
+  if (!member.isDemo) {
+    throw new ForbiddenError("Only demo members can use demo login");
+  }
+
+  const session = await getIronSession<SessionData>(await cookies(), sessionOptions());
+  session.memberId = member.id;
+  await session.save();
+
+  return toCurrentMember(member);
 }
 
 /** Creates a family with the member as its first member. */
@@ -125,12 +172,35 @@ export async function join(token: string, memberId: string): Promise<FamilyView>
   throw new Error("not implemented");
 }
 
-/** The logged-in member, or null with no session. */
+/** The logged-in member, or DEFAULT_DEMO_MEMBER_ID in the demo family when there is no session. */
 export async function currentMember(): Promise<CurrentMember | null> {
-  throw new Error("not implemented");
+  const session = await getIronSession<SessionData>(await cookies(), sessionOptions());
+
+  if (session.memberId) {
+    const member = await prisma.member.findUnique({
+      where: { id: session.memberId },
+      select: memberSelect,
+    });
+    if (member) {
+      return toCurrentMember(member);
+    }
+  }
+
+  const fallback = await prisma.member.findFirst({
+    where: { id: DEFAULT_DEMO_MEMBER_ID, familyId: DEMO_FAMILY_ID, isDemo: true },
+    select: memberSelect,
+  });
+  return fallback ? toCurrentMember(fallback) : null;
 }
 
-/** The logged-in member as an Actor; throws UnauthorizedError (401) with no session. */
+/** The logged-in member as an Actor; throws UnauthorizedError (401) if no member can be resolved. */
 export async function requireMember(): Promise<CurrentMember & { actor: Actor }> {
-  throw new Error("not implemented");
+  const member = await currentMember();
+  if (!member) {
+    throw new UnauthorizedError();
+  }
+  return {
+    ...member,
+    actor: { memberId: member.id, familyId: member.familyId },
+  };
 }
