@@ -3,9 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiClientError, createReminder, type MemberSummary, type PlaceItem, type ReminderItem } from "@/lib/api";
 
+export type ErrandFormInitial = {
+  task?: string;
+  placeId?: string;
+  assigneeId?: string | null;
+};
+
 type ErrandFormProps = {
   places: PlaceItem[];
   members: MemberSummary[];
+  initial?: ErrandFormInitial;
   onClose: () => void;
   onCreated: (reminder: ReminderItem) => void;
   onError: (message: string) => void;
@@ -16,10 +23,10 @@ function formatRadius(m: number): string {
 }
 
 /** Typed errand form: task, Family place, and assignee (anyone or a member). */
-export function ErrandForm({ places, members, onClose, onCreated, onError }: ErrandFormProps) {
-  const [task, setTask] = useState("");
-  const [placeId, setPlaceId] = useState(() => places[0]?.id ?? "");
-  const [assigneeId, setAssigneeId] = useState<string>("");
+export function ErrandForm({ places, members, initial, onClose, onCreated, onError }: ErrandFormProps) {
+  const [task, setTask] = useState(() => initial?.task ?? "");
+  const [placeId, setPlaceId] = useState(() => initial?.placeId || places[0]?.id || "");
+  const [assigneeId, setAssigneeId] = useState<string>(() => initial?.assigneeId ?? "");
   const [taskTouched, setTaskTouched] = useState(false);
   const [taskError, setTaskError] = useState<string | null>(null);
   const [placeError, setPlaceError] = useState<string | null>(null);
