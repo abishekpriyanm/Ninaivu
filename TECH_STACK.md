@@ -97,7 +97,7 @@ ninaivu/
 
 | Variable | Required | Default in compose | Notes |
 |---|---|---|---|
-| `DATABASE_URL` | yes | `postgresql://ninaivu:ninaivu@db:5432/ninaivu` | Railway provides its own |
+| `DATABASE_URL` | yes | `postgresql://ninaivu:ninaivu@db:5432/ninaivu` (fixed in compose, not read from `.env`) | Railway provides its own |
 | `SESSION_SECRET` | yes | `dev-only-change-me` | Set a random value on the live link |
 | `SARVAM_API_KEY` | no | *(empty)* | Empty → "Sarvam key not set" banner + typed flow |
 | `SARVAM_STT_MODEL` | no | `saaras:v4` | |

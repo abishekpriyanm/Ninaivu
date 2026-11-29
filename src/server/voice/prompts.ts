@@ -110,6 +110,8 @@ export function reminderTextPrompt(ctx: {
     `Write it in ${lang}, in the language's own script, warm and natural, the way a family member would say it at home. One or two short sentences. End by asking if they will do it.`,
     "Mention the place and the task. Address the recipient by name if a name is given.",
     "Use only the task and place given below. Do not add items, quantities, people, times or places.",
+    "Do not describe or locate the place: no landmarks, streets, areas, directions or \"near …\" phrases (never e.g. \"near the school\"). Say the place name only, transliterated into the script.",
+    'Example (ta-IN, task "buy an egg tray", place "Pudupet", recipient "Appa"): { "text": "அப்பா, நீங்க புதுப்பேட்டை பக்கத்துல இருக்கீங்க. முட்டை ட்ரே வாங்கணும். வாங்கிட்டு வர முடியுமா?" }',
     'Reply with one JSON object only: { "text": "…" }.',
   ].join("\n");
 

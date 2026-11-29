@@ -127,6 +127,6 @@ export async function writeReminderText(
 ): Promise<ReminderText> {
   return chatJson(reminderTextPrompt({ task, placeName, language, recipientName }), reminderTextSchema, {
     name: "reminder_text",
-    temperature: 0.3,
+    temperature: 0,
   });
 }

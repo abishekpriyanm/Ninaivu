@@ -8,7 +8,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://ninaivu:ninaivu@db:5432/ninaivu}
+      # Always the compose `db` service: a local-dev DATABASE_URL in .env (localhost) must not leak in here.
+      DATABASE_URL: postgresql://ninaivu:ninaivu@db:5432/ninaivu
       SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-me}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}

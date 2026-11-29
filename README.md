@@ -29,19 +29,28 @@ Without a key the app shows a **"Sarvam key not set"** banner and you add errand
 SARVAM_API_KEY=your-key docker compose up --build
 ```
 
+or put `SARVAM_API_KEY=…` in a local `.env` (git-ignored): Compose reads it for the `${VAR}` defaults. The app always talks to the compose `db`, whatever `DATABASE_URL` your `.env` holds.
+
 Every variable is listed in [`.env.example`](.env.example).
 
 ## Local development
 
-Requires Node.js 22+ and a Postgres 16 you can reach.
+Requires Node.js 22+ and a Postgres 16 you can reach. A throwaway one:
 
 ```bash
-cp .env.example .env          # point DATABASE_URL at your Postgres
+docker run -d --name ninaivu-dev-pg -p 5432:5432 \
+  -e POSTGRES_USER=ninaivu -e POSTGRES_PASSWORD=ninaivu -e POSTGRES_DB=ninaivu postgres:16
+```
+
+```bash
+cp .env.example .env          # DATABASE_URL already points at localhost:5432; add SARVAM_API_KEY for voice
 npm install
 npx prisma migrate dev        # create tables
 npm run db:seed               # demo family (safe to re-run)
 npm run dev                   # http://localhost:3000
 ```
+
+Stop `npm run dev` before `docker compose up`: both use port 3000.
 
 ## Tests
 
@@ -49,7 +58,27 @@ npm run dev                   # http://localhost:3000
 npm test
 ```
 
-Behaviour tests for the server rules (Vitest). They need no Sarvam key and no database.
+Behaviour tests for the server rules (Vitest), with Sarvam stubbed: no key needed. Tests that need Postgres (first-accept-wins, cooldowns, voice flows, accounts) skip unless `DATABASE_URL` is set:
+
+```bash
+DATABASE_URL=postgresql://ninaivu:ninaivu@localhost:5432/ninaivu npm test
+```
+
+Live Sarvam check (uses `SARVAM_API_KEY` from `.env`):
+
+```bash
+npx tsx scripts/sarvam-smoke.ts --tts "யாராவது புதுப்பேட்டை பக்கம் போனா ஒரு முட்டை ட்ரே வாங்கிட்டு வர சொல்லு" ta-IN /tmp/egg.wav
+npx tsx scripts/sarvam-smoke.ts /tmp/egg.wav     # → transcript + ErrandDraft (egg tray · Pudupet · anyone · ta-IN)
+```
+
+### Try the whole flow by hand
+
+1. Open http://localhost:3000 in two windows (one normal, one incognito). Pick **Amma** in one and **Appa** in the other with the person switcher.
+2. Amma: tap the mic and say the errand (or **Type instead**: "buy an egg tray", Pudupet, Anyone). With a key you hear it read back; say "ஆமாம்" / "yes".
+3. Appa: tap **Enable voice reminders**, then **Simulate arrival** → Pudupet. The alert speaks the reminder; say "சரி, வாங்கிட்டு வரேன்" or tap **Accept**.
+4. Amma's list shows "Appa is getting it" within 3 seconds. Appa says "வாங்கிட்டேன்" or taps **Done**.
+
+Mic and location need `localhost` or HTTPS.
 
 ## How it's built
 
