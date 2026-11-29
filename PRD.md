@@ -44,7 +44,7 @@ Initial market: Tamil-speaking families in Tamil Nadu, then Hindi-speaking state
 5. 3–5 real users complete the flow unaided.
 
 ### Non-goals (Round 2) — moved to the launch plan
-Native Android app · background geofencing · volume-button trigger · push notifications · AI phone calls · SMS/email one-time codes · offline drafts · analytics.
+Native Android app · background geofencing · volume-button trigger · push notifications · the AI reminder call (§11) · SMS/email one-time codes · offline drafts · analytics.
 
 ## 5. The core flow
 
@@ -143,10 +143,42 @@ Over a 3-month pilot with 50 families: ≥ 80 % of reminders created successfull
 | Browser autoplay rules | Spoken reminder silently blocked | One-time "Enable voice reminders" tap |
 | Websites can't track location in the background | Missed arrivals when the site is closed | Honest scope: tracking while open + simulate; native Android app in the launch plan |
 | Mis-heard local place names | Wrong place saved | Voice read-back before saving; options read out when ambiguous; Family places matched first |
+| AI reminder calls (final product): telephony cost, spam perception, call rules | Calls cost about ₹3–4 each; unwanted calls lose trust | Opt-in per member, calling hours, one call per errand per arrival, registered caller ID; notification and in-app speech remain the fallback (§11) |
 | Automated check fails | Submission returned to draft | Clean-clone test before submit; submit early on 30 Nov |
 
 ## 10. Launch plan (for the deck)
 
 1. **Pilot:** 50 Tamil-speaking families in Chennai and nearby towns, recruited through WhatsApp family groups and apartment residents' associations.
-2. **Android app:** background geofencing, a volume-button triple-press to start speaking, push notifications, optional AI reminder calls for elders.
+2. **Android app:** background geofencing, a volume-button triple-press to start speaking, push notifications, and the AI reminder call (§11): an agent phones the member who reaches the place.
 3. **Grow:** Hindi-speaking states next, then the other Sarvam languages; shared family places for local markets and shops.
+
+## 11. Final product: the AI reminder call
+
+Not part of the Round 2 prototype; it ships with the Android app (launch plan, phase 2). In Round 2 the same reminder is spoken in the browser on arrival.
+
+**What it is.** When a member reaches an errand's place, an AI voice agent phones them, speaks the reminder in their language, and holds a short conversation. Whatever they say ends in the same server call as tapping Accept, Done, Later or Decline.
+
+**Why.** A ringing phone is the one alert every elder already knows how to answer: no screen, no unlocking, no app. It also reaches members on a two-wheeler with earphones, in a noisy market, or with the phone in a bag, where notifications are missed.
+
+**Flow** (continuing §5 from step 6):
+1. Appa's Android app detects, in the background, that he is within 1 km of Pudupet and sends one position to the server.
+2. The server checks in a transaction: the reminder is Open (or Snoozed and due), Appa is an allowed recipient, the cooldown (P8) has passed, Appa has turned on reminder calls, and it is calling hours.
+3. The server asks the voice-agent provider to call Appa's verified number, passing only the reminder text, his name, language and the reminder ID.
+4. The agent speaks: "நீங்க புதுப்பேட்டை பக்கத்துல இருக்கீங்க. அம்மா ஒரு முட்டை ட்ரே வாங்கிட்டு வர சொன்னாங்க. வாங்கிட்டு வர முடியுமா?"
+5. Appa answers: "சரி, வாங்கிட்டு வரேன்". The agent calls Ninaivu's reply tool → the reminder becomes **Accepted** by Appa; the family sees "Appa is getting it". If another member accepted first while the phone rang, the agent says so and ends the call.
+6. If the call is not answered or is cut, the server sends a push notification instead; nothing is retried by phone for that arrival.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| C1 | Each member turns reminder calls on for themselves and verifies their phone number; off by default | Launch |
+| C2 | Calls only within calling hours (default 7 am – 9 pm, set per family) | Launch |
+| C3 | At most one call per reminder per member per arrival; calls count towards the P8 cooldown | Launch |
+| C4 | The agent speaks in the member's language and answers questions only from the saved errand; it never invents details | Launch |
+| C5 | The outcome (accept / done / later / decline / no answer) goes through the same server rules as the app, including first-accept-wins | Launch |
+| C6 | No call audio or recording is stored; only the outcome and call duration | Launch |
+| C7 | "Stop calling me" said on a call turns calls off for that member | Launch |
+| C8 | Unanswered or failed call → push notification fallback | Launch |
+
+**Dependencies.** Sarvam Voice Agents (formerly Samvaad) for outbound calls in 11 Indian languages, from ₹3 per minute, with a telephony provider (Exotel, Twilio or Plivo) for the number and minutes. Estimated ₹3–4 per answered call of under a minute.
+
+**Compliance.** Calls go only to members who opted in, from a registered caller ID, following India's rules for service calls (TRAI). The family admin cannot turn calls on for someone else.

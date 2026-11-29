@@ -110,6 +110,7 @@ ninaivu/
 
 | Not used | Reason |
 |---|---|
+| Telephony / Sarvam Voice Agents | Needs keys and a phone number, and the Round 2 build must start keyless. Final product: AI reminder calls (PRD §11, ARCHITECTURE §12). |
 | React Native / native Android | Can't be served on a port by `docker compose up`; second codebase. Launch plan. |
 | Hosted Supabase / Firebase | Need keys to start → fails the no-keys rule. Local Postgres + own auth instead. |
 | Google Maps / Places | Needs a key and billing. OpenStreetMap instead. |

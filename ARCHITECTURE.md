@@ -297,3 +297,13 @@ Behaviour-level tests with Vitest against the module interfaces (no UI tests in 
 - `voice`: `ErrandDraft` validation rejects invented fields; `sarvam` stubbed so tests need no key.
 
 Manual checks: clean-clone `docker compose up`; full Tamil and Hindi flow on the live link on Android Chrome.
+
+## 12. Final product: AI reminder calls (not in Round 2)
+
+Ships with the Android app (PRD §11). It adds one module and changes no existing rule.
+
+- **`calls` module** (`src/server/calls`): `placeReminderCall(reminderId, memberId)` and `handleCallOutcome(callId, outcome)`. It is the only code that reads the telephony and voice-agent keys, the same way `sarvam` owns `SARVAM_API_KEY`. Without those keys, calls are off and the notification path runs.
+- **Trigger.** `arrivals.check` already decides, in a transaction, whether a member should be alerted. When it returns "alert" and the member has calls on and it is calling hours, it calls `placeReminderCall` instead of only queueing the in-app/push alert.
+- **The call.** Sarvam Voice Agents runs the conversation on a number from a telephony provider (Exotel, Twilio or Plivo). The agent gets the reminder text, member name and language, and one tool: `reply(intent)` with `ACCEPT | DONE | LATER | DECLINE`. The tool posts to `POST /api/calls/outcome` (signed webhook), which calls the same `errands` status functions as the buttons, so first-accept-wins and cooldowns hold.
+- **Data.** `Member` gains `phoneE164`, `phoneVerifiedAt`, `callsEnabled`; `Family` gains `callHoursStart`, `callHoursEnd`. A `ReminderCall` row stores reminder, member, provider call ID, outcome and duration. No audio is stored.
+- **Failure.** No answer, busy or webhook error → push notification; the arrival still counts towards the cooldown.
