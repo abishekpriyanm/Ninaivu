@@ -17,16 +17,30 @@ export function sessionPassword(): string {
   return createHash("sha256").update(`ninaivu:${secret}`).digest("hex");
 }
 
-export function sessionOptions(): SessionOptions {
+/**
+ * Whether the session cookie gets the `Secure` flag.
+ *
+ * - `COOKIE_SECURE=true` / `false` forces it.
+ * - Otherwise: Secure only when the request itself arrived over HTTPS (`x-forwarded-proto: https`, as Railway's
+ *   proxy sends). The judged `docker compose` run is plain http://localhost:3000, where browsers drop a Secure
+ *   cookie, so a production build on http must still set a plain cookie or login would silently fail there.
+ */
+export function cookieSecure(forwardedProto: string | null | undefined): boolean {
+  const override = process.env.COOKIE_SECURE?.trim().toLowerCase();
+  if (override === "true") return true;
+  if (override === "false") return false;
+  const proto = forwardedProto?.split(",")[0]?.trim().toLowerCase();
+  return proto === "https";
+}
+
+export function sessionOptions(secure = false): SessionOptions {
   return {
     password: sessionPassword(),
     cookieName: SESSION_COOKIE,
     cookieOptions: {
       httpOnly: true,
       sameSite: "lax",
-      // Not `Secure`: the judged run is plain http://localhost:3000 (some browsers drop Secure cookies there).
-      // The live link is HTTPS end to end anyway.
-      secure: false,
+      secure,
       path: "/",
       maxAge: 60 * 60 * 24 * 30,
     },

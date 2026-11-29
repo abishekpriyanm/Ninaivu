@@ -9,10 +9,10 @@ type PersonSwitcherProps = {
   onSwitch: (memberId: string) => void;
 };
 
-/** "Who am I?" switcher in the TopBar for demo-family members. */
+/** "Who am I?" switcher in the TopBar — demo family only; real accounts never see it. */
 export function PersonSwitcher({ members, currentMemberId, pending = false, onSwitch }: PersonSwitcherProps) {
   const demoMembers = members.filter((m) => m.isDemo);
-  if (demoMembers.length === 0) return null;
+  if (demoMembers.length === 0 || !demoMembers.some((m) => m.id === currentMemberId)) return null;
 
   return (
     <div className="flex items-center">
@@ -26,7 +26,7 @@ export function PersonSwitcher({ members, currentMemberId, pending = false, onSw
         value={currentMemberId}
         disabled={pending}
         onChange={(e) => onSwitch(e.target.value)}
-        className="min-h-tap max-w-36 rounded-pill border border-hairline bg-surface-strong px-4 text-button text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+        className="min-h-tap max-w-32 rounded-pill border border-hairline bg-surface-strong px-4 text-button text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
       >
         {demoMembers.map((m) => (
           <option key={m.id} value={m.id}>
