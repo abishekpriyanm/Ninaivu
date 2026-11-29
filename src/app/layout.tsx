@@ -20,6 +20,14 @@ export const metadata: Metadata = {
   title: "Ninaivu · நினைவு",
   description: "Voice-first family errand reminders. Speak an errand; whoever reaches the place hears it.",
   applicationName: "Ninaivu",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: { capable: true, title: "Ninaivu", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
