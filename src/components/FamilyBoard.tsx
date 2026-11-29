@@ -21,11 +21,13 @@ import { POLL_INTERVAL_MS, useVisibilityPoll } from "@/lib/poll";
 import { AlertSheet } from "./AlertSheet";
 import { ErrandForm } from "./ErrandForm";
 import { KeyBanner } from "./KeyBanner";
+import { LocationTracker } from "./LocationTracker";
 import { MicButton } from "./MicButton";
 import { PersonSwitcher } from "./PersonSwitcher";
 import { ReminderCard } from "./ReminderCard";
 import { SimulateArrivalBar } from "./SimulateArrivalBar";
 import { TopBar } from "./TopBar";
+import { EnableVoiceButton } from "./voice/EnableVoiceButton";
 
 type FamilyBoardProps = {
   family: FamilySummary;
@@ -221,6 +223,31 @@ export function FamilyBoard({
     }
   };
 
+  const handleTrackedAlerts = useCallback(
+    (next: ArrivalAlertItem[]) => {
+      if (next.length === 0) return;
+      setConflictWinner(null);
+      setAlertFeedback(null);
+      setAlerts(next);
+      announce(`Arrival alert at ${next[0].placeName}: ${next[0].task}`);
+      void refreshReminders().catch(() => {});
+    },
+    [announce, refreshReminders],
+  );
+
+  const handleVoiceReminder = (updated: ReminderItem) => {
+    upsertReminder(updated);
+    setConflictWinner(null);
+    if (updated.status === "ACCEPTED") announce(`${updated.acceptedBy?.name ?? activeMember.name} is getting it.`);
+    else if (updated.status === "DONE") announce(`Marked "${updated.task}" as done.`);
+  };
+
+  const handleVoiceConflict = (reminderId: string, winnerName: string) => {
+    setConflictWinner({ reminderId, name: winnerName });
+    announce(`${winnerName} is getting it`, "error");
+    void refreshReminders().catch(() => {});
+  };
+
   const handleDismissAlerts = () => {
     setAlerts((prev) => prev.slice(1));
     setConflictWinner(null);
@@ -281,6 +308,7 @@ export function FamilyBoard({
 
         <div className="flex flex-col items-center gap-5 rounded-xl border border-hairline bg-surface-card p-5">
           <MicButton voiceOn={sarvamEnabled} onOpenTypedForm={() => setIsFormOpen(true)} />
+          <EnableVoiceButton sarvamEnabled={sarvamEnabled} />
           <SimulateArrivalBar
             places={places}
             selectedPlaceId={selectedPlaceId}
@@ -288,6 +316,7 @@ export function FamilyBoard({
             onSelectPlace={setSelectedPlaceId}
             onSimulate={handleSimulateArrival}
           />
+          <LocationTracker memberId={activeMember.id} onAlerts={handleTrackedAlerts} />
         </div>
 
         {isFormOpen && (
@@ -366,6 +395,9 @@ export function FamilyBoard({
         conflictWinner={conflictWinner}
         feedback={alertFeedback}
         pending={pendingReminderId !== null}
+        sarvamEnabled={sarvamEnabled}
+        onVoiceReminder={handleVoiceReminder}
+        onVoiceConflict={handleVoiceConflict}
         onAccept={(id) => void handleAccept(id, true)}
         onDone={(id) => void handleDone(id, true)}
         onDismiss={handleDismissAlerts}
