@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ninaivu · Pitch deck · Build for Bharat Round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from DESIGN.md (see AGENT.md › Design) */
+  :root {
+    --primary: #0052ff; --ink: #0a0b0d; --body: #5b616e; --muted: #7c828a;
+    --hairline: #dee1e6; --canvas: #ffffff; --surface-soft: #f7f7f7; --surface-strong: #eef0f3;
+    --surface-dark: #0a0b0d; --surface-dark-elevated: #16181c; --on-dark: #ffffff; --on-dark-soft: #a8acb3;
+    --up: #05b169; --down: #cf202f;
+    --sans: "Inter", "Noto Sans Tamil", "Noto Sans Devanagari", -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--canvas); color: var(--ink); font-family: var(--sans); }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .slide {
+    width: 1280px; height: 720px; padding: 56px 72px 48px; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page; display: flex; flex-direction: column;
+    background: var(--canvas);
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .slide.dark { background: var(--surface-dark); color: var(--on-dark); }
+  .slide.soft { background: var(--surface-soft); }
+
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin: 0 0 14px; }
+  .dark .kicker { color: #7aa2ff; }
+  h1 { font-size: 64px; font-weight: 400; letter-spacing: -1.6px; line-height: 1.02; margin: 0; }
+  h2 { font-size: 40px; font-weight: 400; letter-spacing: -0.8px; line-height: 1.1; margin: 0 0 24px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+  p, li { font-size: 18px; line-height: 1.5; color: var(--body); margin: 0; }
+  .dark p, .dark li { color: var(--on-dark-soft); }
+  strong { color: var(--ink); font-weight: 600; }
+  .dark strong { color: var(--on-dark); }
+  ul { margin: 0; padding-left: 22px; }
+  li + li { margin-top: 8px; }
+  .lead { font-size: 24px; line-height: 1.45; color: var(--ink); }
+  .dark .lead { color: var(--on-dark); }
+  .ta { font-family: "Noto Sans Tamil", var(--sans); }
+  .hi { font-family: "Noto Sans Devanagari", var(--sans); }
+  .num { font-family: var(--mono); font-weight: 500; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { background: var(--canvas); border: 1px solid var(--hairline); border-radius: 24px; padding: 24px 28px; }
+  .soft .card { background: var(--canvas); }
+  .dark .card { background: var(--surface-dark-elevated); border-color: #2a2d33; }
+  .card p, .card li { font-size: 16px; }
+
+  .stat { font-family: var(--mono); font-weight: 500; font-size: 40px; color: var(--ink); line-height: 1.1; margin-bottom: 6px; }
+  .stat-label { font-size: 15px; color: var(--body); line-height: 1.45; }
+  .src { font-size: 12px; color: var(--body); margin-top: 8px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--hairline); font-size: 15px; line-height: 1.45; color: var(--body); }
+  th { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+  td strong { font-weight: 600; }
+  table.tight th, table.tight td { padding: 7px 10px; font-size: 14px; line-height: 1.4; }
+  h2.tight { margin-bottom: 16px; }
+
+  .flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 8px; }
+  .step { border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; background: var(--canvas); }
+  .step .n { font-family: var(--mono); color: var(--primary); font-size: 14px; margin-bottom: 6px; }
+  .step h3 { font-size: 16px; }
+  .step p { font-size: 14px; line-height: 1.45; }
+
+  .quote { border-left: 4px solid var(--primary); padding: 8px 0 8px 20px; margin: 8px 0 20px; }
+  .quote p { font-size: 22px; color: var(--ink); line-height: 1.45; }
+  .quote .tr { font-size: 16px; color: var(--body); margin-top: 6px; }
+
+  .footer { position: absolute; left: 72px; right: 72px; bottom: 24px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .dark .footer { color: var(--on-dark-soft); }
+  .spacer { flex: 1; }
+  .pill { display: inline-block; background: var(--surface-strong); color: var(--ink); border-radius: 100px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+  .dark .pill { background: var(--surface-dark-elevated); color: var(--on-dark); }
+
+  /* Placeholders to fill before submitting. scripts/build-deck.sh --final refuses to build while any remain. */
+  .todo { background: #fff3c4; color: #5c4400; border-radius: 6px; padding: 0 6px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide dark">
+  <p class="kicker">Build for Bharat · Round 2 · Everyday access for all</p>
+  <h1>Ninaivu <span class="ta">நினைவு</span></h1>
+  <p class="lead" style="margin-top:20px;max-width:900px">Say an errand once, in your own language. Whoever in the family reaches that place hears it, and answers by voice.</p>
+  <div class="spacer"></div>
+  <p style="margin-bottom:28px"><strong>This deck covers:</strong> Problem and solution (slides 2–6, 14), including the final product's AI reminder call (slide 6) · Users (slide 7) · Addressable market (slide 8) · Third-party dependencies with cost and availability risks (slides 9–11) · <span style="white-space:nowrap">Go-to-market plan (slides 12–13)</span> · Sources (slide 16)</p>
+  <div class="grid3">
+    <div><p><strong>Team</strong><br>Astra</p></div>
+    <div><p><strong>Code</strong><br>github.com/abishekpriyanm/Ninaivu</p></div>
+    <div><p><strong>Demo video</strong><br><span class="todo">[YouTube link]</span></p><p style="margin-top:8px"><strong>Live link</strong><br><span class="todo">[live URL]</span></p></div>
+  </div>
+  <div class="footer"><span>Ninaivu (நினைவு) means "memory" in Tamil.</span><span>1</span></div>
+</section>
+
+<!-- 2 · Problem -->
+<section class="slide">
+  <p class="kicker">Problem and solution · The problem</p>
+  <h2>Families remember errands at home and forget them at the place where they could be done.</h2>
+  <div class="grid2">
+    <div>
+      <div class="quote">
+        <p class="ta">"யாராவது புதுப்பேட்டை பக்கம் போனா ஒரு முட்டை ட்ரே வாங்கிட்டு வர சொல்லு."</p>
+        <p class="tr">"If anyone goes near Pudupet, ask them to bring an egg tray." Eggs are cheaper there.</p>
+      </div>
+      <p>Another example: "Whoever goes to Tirupathur next, visit the spectacles shop."</p>
+    </div>
+    <div class="card">
+      <h3>What happens today</h3>
+      <ul>
+        <li>The errand lives in one person's memory, a WhatsApp message or a paper list.</li>
+        <li>Nobody checks the list at the moment they are actually near the shop.</li>
+        <li>Result: missed purchases, repeat trips, wasted time and money.</li>
+        <li>Elders who make most of these requests have to phone each family member, or wait.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>2</span></div>
+</section>
+
+<!-- 3 · Why current tools fail -->
+<section class="slide soft">
+  <p class="kicker">Problem and solution · Why existing tools don't solve it</p>
+  <h2>Reminder apps assume one person, a keyboard and English.</h2>
+  <div class="grid3">
+    <div class="card"><h3>They are typed</h3><p>Creating a reminder means opening an app, typing, and picking a place on a map. That is hard for elders and for people more comfortable speaking Tamil or Hindi than typing.</p></div>
+    <div class="card"><h3>They are personal</h3><p>Most location reminders fire only on the phone of the person who set them. A family errand is for <strong>whoever</strong> happens to go there.</p></div>
+    <div class="card"><h3>They don't understand how families talk</h3><p>"Pudupet pakkam pona…" is a code-mixed sentence with a local place name. Typed reminder apps can't turn that into a task, a place and a person.</p></div>
+  </div>
+  <div class="card" style="margin-top:24px">
+    <p><strong>Who is left out:</strong> only about 10.6% of Indians reported speaking English as a first, second or third language in Census 2011, and India had 149 million people aged 60+ in 2022, projected to reach 347 million by 2050 (UNFPA India Ageing Report 2023).</p>
+  </div>
+  <div class="footer"><span>Sources: slide 16</span><span>3</span></div>
+</section>
+
+<!-- 4 · Solution -->
+<section class="slide">
+  <p class="kicker">Problem and solution · The solution</p>
+  <h2>Ninaivu turns a spoken family request into a reminder that finds the right person at the right place.</h2>
+  <div class="flow">
+    <div class="step"><div class="n">01</div><h3>Speak</h3><p>Amma taps the mic or the home-screen shortcut and says the errand in Tamil.</p></div>
+    <div class="step"><div class="n">02</div><h3>Understand</h3><p>AI extracts task, place, who and language. Anything unsaid is asked, never invented.</p></div>
+    <div class="step"><div class="n">03</div><h3>Confirm by voice</h3><p>Ninaivu reads it back in Tamil. Amma says "ஆமாம்" (yes), or changes it by voice.</p></div>
+    <div class="step"><div class="n">04</div><h3>Share</h3><p>The errand appears on every family member's list within 3 seconds.</p></div>
+    <div class="step"><div class="n">05</div><h3>Remind on arrival</h3><p>Appa comes within 1 km of Pudupet. Ninaivu speaks the reminder in his language.</p></div>
+    <div class="step"><div class="n">06</div><h3>Answer by voice</h3><p>"சரி, வாங்கிட்டு வரேன்" (OK, I'll get it). Everyone sees "Appa is getting it", then Done.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:28px">
+    <p><strong>Voice is the product, not a feature.</strong> Creating, confirming, being reminded and responding are all done by speaking and listening. Every spoken message is also shown as text.</p>
+    <p><strong>First accept wins.</strong> When one member accepts, the others see who is getting it, so the family doesn't buy the same thing twice.</p>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>4</span></div>
+</section>
+
+<!-- 5 · What we built -->
+<section class="slide soft">
+  <p class="kicker">Problem and solution · Round 2 prototype: what works today</p>
+  <h2>One complete voice flow, built during the hackathon, runnable with one command.</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Working features</h3>
+      <ul>
+        <li>Speak an errand; spoken read-back and voice confirmation (Tamil, Hindi, English, code-mixed).</li>
+        <li>Shared family list that updates on every screen within 3 seconds.</li>
+        <li>Spoken reminder on arrival in the member's own language; voice reply to accept or mark done.</li>
+        <li>Place search on OpenStreetMap with an adjustable radius (250 m to 2 km) and saved family places.</li>
+        <li>Arrival from real location while the site is open, plus "Simulate arrival" for demos.</li>
+        <li>Login, family groups and invite links to share on WhatsApp; a ready demo family.</li>
+        <li>Home-screen shortcut "Speak a reminder" that opens straight into recording.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How it is built</h3>
+      <ul>
+        <li>Mobile-first web app: Next.js (TypeScript) and PostgreSQL, started with <span class="num">docker compose up</span>.</li>
+        <li>Sarvam AI for speech-to-text, errand understanding (structured JSON output) and text-to-speech, called only from the server.</li>
+        <li>Starts with no keys: without a Sarvam key it shows "Sarvam key not set" and errands can be typed.</li>
+        <li>Server owns the rules: first accept wins, alert cooldowns and radius checks run in database transactions.</li>
+        <li>Privacy: positions are checked and discarded; audio is discarded after transcription.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>5</span></div>
+</section>
+
+<!-- 6 · Final product: AI reminder call -->
+<section class="slide">
+  <p class="kicker">Problem and solution · Final product: the AI reminder call</p>
+  <h2 class="tight">An AI agent phones the member who reaches the place.</h2>
+  <div class="flow" style="grid-template-columns:repeat(4,1fr)">
+    <div class="step"><div class="n">01</div><h3>Arrives</h3><p>Appa's Android app detects he is within 1 km of Pudupet, even with the app closed and the phone in his pocket.</p></div>
+    <div class="step"><div class="n">02</div><h3>Server checks</h3><p>The errand is still open, the alert cooldown has passed, Appa has turned on reminder calls, and it is calling hours (7 am to 9 pm).</p></div>
+    <div class="step"><div class="n">03</div><h3>The AI agent calls</h3><p>His phone rings. In Tamil: "You are near Pudupet. Amma asked for an egg tray. Can you get it?"</p></div>
+    <div class="step"><div class="n">04</div><h3>He answers by speaking</h3><p>"<span class="ta">சரி, வாங்கிட்டு வரேன்</span>" (OK, I'll get it). The call records Accept through the same server rule as the app, and the family sees "Appa is getting it".</p></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3>Why a phone call</h3>
+      <ul>
+        <li>A ringing phone is the one alert every elder already knows how to answer: no screen, no unlocking, no app to open.</li>
+        <li>Works on a two-wheeler with earphones, in a noisy market, or with the phone in a bag, where notifications are missed.</li>
+        <li>A real conversation: he can ask "how many?" or say "tomorrow", and the agent answers only from the saved errand. It never invents details.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How it is built and kept polite</h3>
+      <ul>
+        <li>Sarvam Voice Agents place the outbound call in the member's language, on a number from a telephony provider such as Exotel.</li>
+        <li>Opt-in per member. At most one call per errand per arrival, inside the same cooldown. If unanswered, a notification is sent instead.</li>
+        <li>No call recording is kept, only the outcome. About ₹3 to ₹4 per answered call (slide 10).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Not in the Round 2 prototype: the prototype speaks the same reminder in the browser on arrival</span><span>6</span></div>
+</section>
+
+<!-- 6 · Who it is for -->
+<section class="slide">
+  <p class="kicker">Users · Who it is for</p>
+  <h2>Our users: three people in every household, one shared list.</h2>
+  <div class="grid3">
+    <div class="card"><h3>The elder who asks</h3><p>Primary user. Remembers what the house needs and where it is cheapest. Wants to ask the family without phoning each person. Speaks Tamil or Hindi, finds small menus hard.</p><p style="margin-top:12px"><strong>Voice helps:</strong> speaking replaces typing and menus entirely.</p></div>
+    <div class="card"><h3>The homemaker who coordinates</h3><p>Keeps track of many household errands across family members. Hands are often busy.</p><p style="margin-top:12px"><strong>Voice helps:</strong> one sentence creates a shared, location-aware task.</p></div>
+    <div class="card"><h3>The member who goes</h3><p>Working family member, commuter or student who passes markets and nearby towns. Wants to be told only when actually near the place.</p><p style="margin-top:12px"><strong>Voice helps:</strong> hearing the reminder while travelling beats reading a list.</p></div>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>7</span></div>
+</section>
+
+<!-- 7 · How many -->
+<section class="slide soft">
+  <p class="kicker">Addressable market</p>
+  <h2 class="tight">Our addressable market: Indian families, starting with Tamil Nadu.</h2>
+  <div class="grid3">
+    <div class="card"><p class="pill">Total addressable market</p><div class="stat" style="margin-top:10px">24.7 crore</div><div class="stat-label">households in India. Every family that runs errands is a potential user; Sarvam's voice covers 11 Indian languages.</div><div class="src">Census of India 2011</div></div>
+    <div class="card"><p class="pill">Serviceable market (first)</p><div class="stat" style="margin-top:10px">1.85 crore</div><div class="stat-label">households in Tamil Nadu, where our tested language (Tamil) and our pilot are.</div><div class="src">Census of India 2011</div></div>
+    <div class="card"><p class="pill">Target in 3 years</p><div class="stat" style="margin-top:10px">1.85 lakh</div><div class="stat-label">families: 1% of Tamil Nadu households, about 7 lakh people at four members per family. A goal, not a forecast.</div><div class="src">Our target, from the Census figure</div></div>
+  </div>
+  <div class="grid3" style="margin-top:20px">
+    <div class="card"><div class="stat" style="font-size:28px">52.8 crore</div><div class="stat-label">Hindi mother-tongue speakers (43.6% of India), our second market. Tamil: 6.9 crore.</div><div class="src">Census of India 2011</div></div>
+    <div class="card"><div class="stat" style="font-size:28px">62 crore+</div><div class="stat-label">Indians own a smartphone (622 million), the device Ninaivu runs on.</div><div class="src">Nielsen India Internet Report 2025</div></div>
+    <div class="card"><div class="stat" style="font-size:28px">14.9 crore</div><div class="stat-label">Indians aged 60+ in 2022, rising to 34.7 crore by 2050; only 10.6% of Indians speak English.</div><div class="src">UNFPA India Ageing Report 2023 · Census 2011</div></div>
+  </div>
+  <div class="footer"><span>Sources: slide 16</span><span>8</span></div>
+</section>
+
+<!-- 8 · Dependencies -->
+<section class="slide">
+  <p class="kicker">Third-party dependencies · cost and availability risks</p>
+  <h2 class="tight" style="font-size:32px">Every outside service, what it costs, and what happens if it gets costly or stops.</h2>
+  <table class="tight">
+    <tr><th style="width:20%">Dependency</th><th style="width:22%">Used for</th><th style="width:22%">Cost today</th><th>Cost or availability risk: if it gets costly or stops working</th></tr>
+    <tr><td><strong>Sarvam speech-to-text</strong><br>saaras:v4</td><td>Turning speech into text, with automatic language detection</td><td>₹30 per hour of audio, billed per second</td><td>Typing always works, so the product never stops. The model name is a setting; another Indian-language speech provider can be swapped in behind the same server module.</td></tr>
+    <tr><td><strong>Sarvam language model</strong><br>sarvam-105b</td><td>Extracting task, place, who and language as structured JSON; classifying spoken replies</td><td>Per-token pricing; every account starts with ₹1,000 free credit</td><td>Prompts are small and only run when someone speaks. Fallback plan: a smaller model, or a rule-based parser for common phrasings.</td></tr>
+    <tr><td><strong>Sarvam text-to-speech</strong><br>bulbul:v3</td><td>Read-backs and spoken reminders in 11 Indian languages</td><td>₹30 per 10,000 characters (bulbul:v2: ₹15)</td><td>Cache repeated phrases; switch to the cheaper bulbul:v2; every spoken message is already shown as text.</td></tr>
+    <tr><td><strong>Sarvam Voice Agents + telephony</strong><br>final product only</td><td>The AI reminder call at the place (slide 6)</td><td>Sarvam Voice Agents from ₹3 per minute; telephony number and minutes from a provider such as Exotel</td><td>Opt-in and capped, so cost grows only with members who choose calls. If calls fail or get costly, the notification and in-app spoken reminder still work; Sarvam supports Exotel, Twilio and Plivo.</td></tr>
+    <tr><td><strong>OpenStreetMap</strong><br>Nominatim search, map tiles</td><td>Finding places and drawing the radius map</td><td>Free, under a fair-use policy</td><td>Searches go through our server with caching and 1 request/second. At scale, move to a paid tile and search provider or self-host. Saved family places keep working.</td></tr>
+    <tr><td><strong>Hosting</strong><br>Railway + PostgreSQL</td><td>The live link</td><td>Small monthly usage bill</td><td>Standard Docker setup runs on any cloud or a single server.</td></tr>
+  </table>
+  <div class="footer"><span>Prices from Sarvam's published API pricing (see slide 16)</span><span>9</span></div>
+</section>
+
+<!-- 9 · Unit cost -->
+<section class="slide soft">
+  <p class="kicker">Third-party dependencies · cost per errand</p>
+  <h2>About ₹1 of voice cost per errand, end to end.</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Estimate for one complete errand</h3>
+      <table>
+        <tr><th>Step</th><th>Assumption</th><th>Cost</th></tr>
+        <tr><td>Speak the errand + spoken yes</td><td>15 seconds of speech-to-text</td><td class="num">₹0.13</td></tr>
+        <tr><td>Spoken read-back</td><td>about 150 characters of speech</td><td class="num">₹0.45</td></tr>
+        <tr><td>Spoken reminder on arrival</td><td>about 150 characters of speech</td><td class="num">₹0.45</td></tr>
+        <tr><td>Voice reply</td><td>5 seconds of speech-to-text</td><td class="num">₹0.04</td></tr>
+        <tr><td><strong>Total</strong></td><td>plus a small language-model cost</td><td class="num"><strong>≈ ₹1.07</strong></td></tr>
+      </table>
+    </div>
+    <div>
+      <ul>
+        <li><strong>A family making 20 errands a month</strong> costs about ₹21 a month in voice services.</li>
+        <li>Sarvam's ₹1,000 free credit covers roughly 900 complete errands, enough for the 50-family pilot's first weeks.</li>
+        <li>Biggest lever: text-to-speech. Caching common phrases and using bulbul:v2 (₹15 per 10K characters) roughly halves it.</li>
+        <li>Typed errands cost nothing in AI services.</li>
+        <li><strong>Final product, AI reminder call:</strong> about ₹3 to ₹4 per answered call of under a minute (Sarvam Voice Agents from ₹3/minute, plus the telephony minute). Calls are opt-in, so a family pays only for members who want them.</li>
+      </ul>
+      <p class="src" style="margin-top:20px">Rates: Sarvam API pricing (speech-to-text ₹30/hour; bulbul:v3 ₹30 per 10K characters). Durations and lengths are our assumptions.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>10</span></div>
+</section>
+
+<!-- 10 · Risks -->
+<section class="slide">
+  <p class="kicker">Third-party dependencies and product risks · how we handle them</p>
+  <h2>The main risks are mishearing and location, and both are designed in.</h2>
+  <table>
+    <tr><th style="width:28%">Risk</th><th>What we do</th></tr>
+    <tr><td><strong>A local place name is misheard</strong></td><td>Everything is read back before saving. Family places are matched first; search favours the family's home town; if several places match, Ninaivu reads out the options and asks.</td></tr>
+    <tr><td><strong>The AI invents a detail</strong></td><td>Structured output with a strict rule: anything not said goes into a "missing" list and is asked for. Replies are validated before use.</td></tr>
+    <tr><td><strong>A website can't track location in the background</strong></td><td>Round 2 detects arrival while the site is open, plus "Simulate arrival". The Android app (launch plan) adds background geofencing.</td></tr>
+    <tr><td><strong>Too many or duplicate alerts</strong></td><td>One alert per errand per person every 4 hours, at most 2 a day. First accept wins, so only one person goes.</td></tr>
+    <tr><td><strong>Family location privacy</strong></td><td>Positions are checked against the family's places and discarded; no location history is stored. Audio is discarded after transcription.</td></tr>
+    <tr><td><strong>Reminder calls feel intrusive or look like spam</strong> (final product)</td><td>Each member turns calls on for themselves; calls only from 7 am to 9 pm; one call per errand per arrival; a registered caller ID that follows India's rules for service calls; "stop calling me" works by voice.</td></tr>
+    <tr><td><strong>Voice provider outage or price rise</strong></td><td>Typed path always works; models are settings, not code; costs are about ₹1 per errand with clear levers to cut them.</td></tr>
+  </table>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>11</span></div>
+</section>
+
+<!-- 11 · Launch plan -->
+<section class="slide soft">
+  <p class="kicker">Go-to-market plan · launch</p>
+  <h2>Reach families where they already coordinate: WhatsApp groups and neighbourhoods.</h2>
+  <div class="grid3">
+    <div class="card">
+      <p class="pill">Phase 1 · Pilot</p>
+      <h3 style="margin-top:12px">50 Tamil-speaking families</h3>
+      <ul>
+        <li>Chennai and nearby towns, recruited through our own families, apartment residents' associations and neighbourhood WhatsApp groups.</li>
+        <li>3-month pilot with the success measures on the next slide.</li>
+        <li>Weekly fixes from real errands and real place names.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="pill">Phase 2 · Android app</p>
+      <h3 style="margin-top:12px">Make it work in the background</h3>
+      <ul>
+        <li>Background geofencing, so reminders fire with the app closed.</li>
+        <li>Start speaking with a volume-button gesture, no screen needed.</li>
+        <li>Push notifications, and the AI reminder call: an agent phones the member at the place (slide 6).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="pill">Phase 3 · Grow</p>
+      <h3 style="margin-top:12px">More languages, more families</h3>
+      <ul>
+        <li>Hindi-speaking states next, then the other Sarvam-supported languages.</li>
+        <li>Built-in growth loop: every family that starts invites 3 to 4 members by a WhatsApp link.</li>
+        <li>Later: shared places for local markets and partnerships with neighbourhood shops.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>12</span></div>
+</section>
+
+<!-- 12 · Success measures -->
+<section class="slide">
+  <p class="kicker">Go-to-market plan · how we will know it works</p>
+  <h2>Clear targets for the pilot, and an early test with real users.</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Pilot targets (50 families, 3 months)</h3>
+      <ul>
+        <li><span class="num">≥ 80%</span> of errands created successfully by voice.</li>
+        <li><span class="num">≥ 80%</span> of location reminders delivered during monitored visits.</li>
+        <li><span class="num">25%</span> fewer forgotten errands than each family's own baseline.</li>
+        <li><span class="num">≥ 70%</span> of families say coordinating errands got easier.</li>
+      </ul>
+      <p class="src" style="margin-top:12px">Measured with consent-based usage records, controlled location tests and short surveys.</p>
+    </div>
+    <div class="card">
+      <h3>Round 2 user test</h3>
+      <p><span class="todo">[X] of [Y]</span> people completed the full flow by voice without help, including <span class="todo">[N]</span> aged 60+ and <span class="todo">[N]</span> Hindi speakers.</p>
+      <p style="margin-top:12px"><strong>What we changed after testing:</strong> <span class="todo">[one or two fixes]</span></p>
+    </div>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>13</span></div>
+</section>
+
+<!-- 13 · Why voice-first -->
+<section class="slide soft">
+  <p class="kicker">Problem and solution · Why this must be voice-first</p>
+  <h2>Remove the voice and the product disappears.</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><strong>The request is already spoken.</strong> Families make these requests out loud today; Ninaivu captures them where they happen.</li>
+        <li><strong>The reminder must reach someone on the move.</strong> Hearing "you're near Pudupet, bring an egg tray" works while walking or riding; reading a list doesn't.</li>
+        <li><strong>The answer is one sentence.</strong> "OK, I'll get it" updates the whole family without opening anything.</li>
+        <li><strong>Language is the barrier.</strong> Speaking Tamil or Hindi needs no literacy in English and no typing skill.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Same flow, in Hindi</h3>
+      <p class="hi" style="font-size:18px;color:var(--ink)">"कोई भी मार्केट की तरफ़ जाए तो दूध का पैकेट ले आना।"</p>
+      <p style="margin-top:6px">"Whoever goes towards the market, bring a packet of milk."</p>
+      <p class="hi" style="font-size:18px;color:var(--ink);margin-top:16px">"आप मार्केट के पास हैं। घर के लिए दूध का पैकेट लेना है। ले आएंगे?"</p>
+      <p style="margin-top:6px">"You're near the market. The house needs a packet of milk. Will you bring it?"</p>
+    </div>
+  </div>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>14</span></div>
+</section>
+
+<!-- 14 · Close -->
+<section class="slide dark">
+  <p class="kicker">Ninaivu · நினைவு</p>
+  <h1 style="font-size:52px;max-width:1000px">Helping families remember the right thing at the right place, in their own language.</h1>
+  <div class="spacer"></div>
+  <div class="grid3">
+    <div><p><strong>Code</strong><br>github.com/abishekpriyanm/Ninaivu<br>Runs with docker compose up</p></div>
+    <div><p><strong>Demo video</strong><br><span class="todo">[YouTube link]</span></p></div>
+    <div><p><strong>Try it</strong><br><span class="todo">[live URL]</span><br>Opens the demo family, no sign-up</p></div>
+  </div>
+  <div class="footer"><span>Team Astra · Build for Bharat 2026</span><span>15</span></div>
+</section>
+
+<!-- 15 · Sources -->
+<section class="slide">
+  <p class="kicker">Sources</p>
+  <h2 style="font-size:32px">Every number in this deck, and where it comes from.</h2>
+  <table>
+    <tr><th style="width:38%">Figure</th><th>Source</th></tr>
+    <tr><td>Tamil mother tongue: about 6.9 crore (69 million); Hindi: 43.63% of the population (about 52.8 crore)</td><td>Census of India 2011, language data (ORGI), censusindia.gov.in; summarised in Scroll.in, "Nine charts that explain the 2011 language census" (2018)</td></tr>
+    <tr><td>India households: about 24.7 crore; Tamil Nadu households: about 1.85 crore</td><td>Census of India 2011, household tables (censusindia.gov.in)</td></tr>
+    <tr><td>English speakers: 10.6% of Indians (first, second or third language)</td><td>Census of India 2011, as cited on the Build for Bharat hackathon page</td></tr>
+    <tr><td>622 million Indians own a smartphone</td><td>Nielsen, India Internet Report 2025</td></tr>
+    <tr><td>149 million aged 60+ in 2022 (10.5%); 347 million by 2050 (20.8%)</td><td>UNFPA and IIPS, "Caring for Our Elders: India Ageing Report 2023" (india.unfpa.org)</td></tr>
+    <tr><td>Sarvam prices: speech-to-text ₹30/hour; text-to-speech bulbul:v3 ₹30 and bulbul:v2 ₹15 per 10K characters; ₹1,000 free credit</td><td>Sarvam AI, API pricing (sarvam.ai/api-pricing and docs.sarvam.ai pricing page), checked 29 Nov 2026</td></tr>
+    <tr><td>Sarvam models, languages and limits</td><td>docs.sarvam.ai API reference (speech-to-text, chat completions, text-to-speech), checked 29 Nov 2026</td></tr>
+    <tr><td>Sarvam Voice Agents: outbound and inbound calls, from ₹3 per minute; works with Exotel, Twilio, Plivo and others</td><td>Sarvam AI, Voice Agents product page and docs.sarvam.ai (formerly Samvaad), checked 29 Nov 2026</td></tr>
+    <tr><td>Telephony: outbound calls billed per answered minute; about ₹0.85 to ₹1.50 per minute</td><td>Exotel developer docs, billing and pricing model; per-minute range is a third-party estimate (edesy.in, 2026), not a list price</td></tr>
+    <tr><td>Pilot targets</td><td>Team Astra's Round 1 impact plan; these are goals, not results</td></tr>
+  </table>
+  <div class="footer"><span>Ninaivu · Team Astra</span><span>16</span></div>
+</section>
+
+</body>
+</html>
