@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 type NavItem = { href: string; label: string; icon: React.ReactNode };
 
@@ -58,15 +59,15 @@ const ITEMS: NavItem[] = [
   },
 ];
 
-function isActive(pathname: string, href: string) {
+function isActive(pathname: string | null, href: string) {
+  if (pathname === null) return false;
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 /** Desktop (≥ 640px): text links inside the top bar. */
-export function MainNavInline() {
-  const pathname = usePathname();
+function InlineLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
       {ITEMS.map((item) => {
@@ -89,8 +90,7 @@ export function MainNavInline() {
 }
 
 /** Phone (< 640px): fixed bottom tab bar, always in thumb reach. */
-export function MainNavBottom() {
-  const pathname = usePathname();
+function BottomTabs({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Main"
@@ -116,5 +116,31 @@ export function MainNavBottom() {
         })}
       </ul>
     </nav>
+  );
+}
+
+// usePathname() is request data, so under cacheComponents it must sit inside <Suspense>
+// or prerendering fails. The fallback is the same nav with no current page marked.
+function InlineWithPath() {
+  return <InlineLinks pathname={usePathname()} />;
+}
+
+function BottomWithPath() {
+  return <BottomTabs pathname={usePathname()} />;
+}
+
+export function MainNavInline() {
+  return (
+    <Suspense fallback={<InlineLinks pathname={null} />}>
+      <InlineWithPath />
+    </Suspense>
+  );
+}
+
+export function MainNavBottom() {
+  return (
+    <Suspense fallback={<BottomTabs pathname={null} />}>
+      <BottomWithPath />
+    </Suspense>
   );
 }
