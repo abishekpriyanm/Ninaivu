@@ -22,7 +22,7 @@ import { SarvamError } from "./errors";
  * Every call has a 20 s timeout; failures throw SarvamError(message, status). The key is never logged.
  */
 
-export { KeyNotSetError, SarvamError, SARVAM_KEY_NOT_SET, isKeyNotSetError, keyNotSetResponse, sarvamErrorResponse } from "./errors";
+export { KeyNotSetError, SarvamError, SARVAM_KEY_NOT_SET, SARVAM_UNAVAILABLE, isKeyNotSetError, keyNotSetResponse, sarvamErrorResponse } from "./errors";
 export { isSarvamEnabled, sarvamModels, type SarvamModels } from "./config";
 export { SARVAM_TIMEOUT_MS, extractJsonText } from "./client";
 

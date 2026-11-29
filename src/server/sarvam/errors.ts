@@ -10,6 +10,9 @@ export class KeyNotSetError extends Error {
 }
 
 /** Thrown when Sarvam answers with a non-2xx status or a reply that fails validation. */
+/** Code returned with 502 when a Sarvam call fails. */
+export const SARVAM_UNAVAILABLE = "SARVAM_UNAVAILABLE";
+
 export class SarvamError extends Error {
   constructor(
     message: string,
@@ -32,7 +35,19 @@ export function keyNotSetResponse(): Response {
   );
 }
 
-/** Maps a KeyNotSetError to the 503 response; returns null for any other error. */
+/**
+ * Maps Sarvam errors to responses; returns null for any other error.
+ * - KeyNotSetError → 503 { code: "SARVAM_KEY_NOT_SET" } (keyless mode: banner + typed form)
+ * - SarvamError    → 502 { code: "SARVAM_UNAVAILABLE" } (Sarvam failed or timed out: offer the typed form)
+ */
 export function sarvamErrorResponse(err: unknown): Response | null {
-  return isKeyNotSetError(err) ? keyNotSetResponse() : null;
+  if (isKeyNotSetError(err)) return keyNotSetResponse();
+  if (err instanceof SarvamError) {
+    console.error(`sarvam: ${err.message}${err.status ? ` (status ${err.status})` : ""}`);
+    return Response.json(
+      { code: SARVAM_UNAVAILABLE, message: "Voice is unavailable right now. Use the typed form." },
+      { status: 502 },
+    );
+  }
+  return null;
 }

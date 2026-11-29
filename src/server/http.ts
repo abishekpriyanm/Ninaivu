@@ -33,6 +33,7 @@ export function jsonError(status: number, code: string, message: string, extra?:
 /**
  * The single error → response mapping for every route:
  * - KeyNotSetError → 503 { code: "SARVAM_KEY_NOT_SET" }
+ * - SarvamError    → 502 { code: "SARVAM_UNAVAILABLE" }
  * - ZodError       → 400 { code: "INVALID_INPUT", issues }
  * - AppError       → its status and code (+ details, e.g. 409 { acceptedBy })
  * - anything else  → 500 { code: "INTERNAL" } (logged)
