@@ -15,8 +15,6 @@ export type { ConfirmResult, DraftResult, ReadBack, ReminderSpeech, ReplyResult 
 export { confirmFromAudio, draftFromAudio } from "./draft";
 export { reminderSpeech, replyFromAudio } from "./remind";
 
-/** Recordings longer than this are rejected (Sarvam REST STT is for < 30 s). */
-export const MAX_RECORDING_MS = 25_000;
-export const DRAFT_TTL_MS = 10 * 60 * 1000;
-/** After this many unclear answers, fall back to the pre-filled typed form. */
-export const MAX_CONFIRM_ATTEMPTS = 2;
+// Limits live next to the code that enforces them.
+export { MAX_AUDIO_BYTES, MAX_RECORDING_MS } from "./draft";
+export { DRAFT_TTL_MS, MAX_CONFIRM_ATTEMPTS } from "./drafts";
