@@ -63,7 +63,8 @@ export type SpeechAudio = {
 /** Speech-to-text (`POST /speech-to-text`, model SARVAM_STT_MODEL). `langHint` omitted → auto-detect. */
 export async function transcribe(audio: AudioInput, langHint?: string): Promise<Transcription> {
   const cfg = sarvamConfig();
-  const mime = audio.mime || "application/octet-stream";
+  // Sarvam rejects MIME parameters ("audio/webm; codecs=opus" → 400 Invalid file type), so send the base type only.
+  const mime = audio.mime.split(";")[0].trim().toLowerCase() || "application/octet-stream";
   const form = new FormData();
   // Copy into a fresh ArrayBuffer so the Blob never sees a SharedArrayBuffer-backed view.
   const bytes = new Uint8Array(audio.data.byteLength);

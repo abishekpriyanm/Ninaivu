@@ -66,7 +66,8 @@ describe("transcribe", () => {
     expect(form.get("model")).toBe("saaras:v4");
     expect(form.get("language_code")).toBe("unknown");
     const file = form.get("file") as File;
-    expect(file.type).toBe("audio/webm;codecs=opus");
+    // Browser MediaRecorder gives "audio/webm;codecs=opus"; Sarvam 400s on the parameter, so only the base type is sent.
+    expect(file.type).toBe("audio/webm");
     expect(file.name).toBe("audio.webm");
     expect(new Uint8Array(await file.arrayBuffer())).toEqual(audio.data);
 
