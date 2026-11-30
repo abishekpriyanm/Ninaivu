@@ -64,6 +64,7 @@
   td strong { font-weight: 600; }
   table.tight th, table.tight td { padding: 7px 10px; font-size: 14px; line-height: 1.4; }
   h2.tight { margin-bottom: 16px; }
+  table.sources th, table.sources td { padding: 5px 10px; font-size: 12.5px; line-height: 1.35; }
 
   .flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 8px; }
   .step { border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; background: var(--canvas); }
@@ -97,7 +98,7 @@
   <div class="grid3">
     <div><p><strong>Team</strong><br>Astra</p></div>
     <div><p><strong>Code</strong><br>github.com/abishekpriyanm/Ninaivu</p></div>
-    <div><p><strong>Demo video</strong><br><span class="todo">[YouTube link]</span></p><p style="margin-top:8px"><strong>Live link</strong><br><span class="todo">[live URL]</span></p></div>
+    <div><p><strong>Demo video</strong><br><a href="https://youtu.be/umdaMz71_Zk" style="color:inherit">youtu.be/umdaMz71_Zk</a></p><p style="margin-top:8px"><strong>Live link</strong><br><a href="https://ninaivu.abishekpriyan.dev/" style="color:inherit">ninaivu.abishekpriyan.dev</a></p></div>
   </div>
   <div class="footer"><span>Ninaivu (நினைவு) means "memory" in Tamil.</span><span>1</span></div>
 </section>
@@ -277,11 +278,11 @@
       <h3>Estimate for one complete errand</h3>
       <table>
         <tr><th>Step</th><th>Assumption</th><th>Cost</th></tr>
-        <tr><td>Speak the errand + spoken yes</td><td>15 seconds of speech-to-text</td><td class="num">₹0.13</td></tr>
-        <tr><td>Spoken read-back</td><td>about 150 characters of speech</td><td class="num">₹0.45</td></tr>
-        <tr><td>Spoken reminder on arrival</td><td>about 150 characters of speech</td><td class="num">₹0.45</td></tr>
-        <tr><td>Voice reply</td><td>5 seconds of speech-to-text</td><td class="num">₹0.04</td></tr>
-        <tr><td><strong>Total</strong></td><td>plus a small language-model cost</td><td class="num"><strong>≈ ₹1.07</strong></td></tr>
+        <tr><td>Speak the errand + spoken yes</td><td>15 seconds of speech-to-text</td><td class="num" style="white-space:nowrap;text-align:right">₹0.13</td></tr>
+        <tr><td>Spoken read-back</td><td>about 150 characters of speech</td><td class="num" style="white-space:nowrap;text-align:right">₹0.45</td></tr>
+        <tr><td>Spoken reminder on arrival</td><td>about 150 characters of speech</td><td class="num" style="white-space:nowrap;text-align:right">₹0.45</td></tr>
+        <tr><td>Voice reply</td><td>5 seconds of speech-to-text</td><td class="num" style="white-space:nowrap;text-align:right">₹0.04</td></tr>
+        <tr><td><strong>Total</strong></td><td>plus a small language-model cost</td><td class="num" style="white-space:nowrap;text-align:right"><strong>≈ ₹1.07</strong></td></tr>
       </table>
     </div>
     <div>
@@ -354,7 +355,7 @@
 <!-- 12 · Success measures -->
 <section class="slide">
   <p class="kicker">Go-to-market plan · how we will know it works</p>
-  <h2>Clear targets for the pilot, and an early test with real users.</h2>
+  <h2 class="tight">Clear targets for the pilot, and a first test on the live app.</h2>
   <div class="grid2">
     <div class="card">
       <h3>Pilot targets (50 families, 3 months)</h3>
@@ -367,9 +368,17 @@
       <p class="src" style="margin-top:12px">Measured with consent-based usage records, controlled location tests and short surveys.</p>
     </div>
     <div class="card">
-      <h3>Round 2 user test</h3>
-      <p><span class="todo">[X] of [Y]</span> people completed the full flow by voice without help, including <span class="todo">[N]</span> aged 60+ and <span class="todo">[N]</span> Hindi speakers.</p>
-      <p style="margin-top:12px"><strong>What we changed after testing:</strong> <span class="todo">[one or two fixes]</span></p>
+      <h3>Sample test on the live app, 30 Nov 2026</h3>
+      <p>12 spoken errands in Tamil, Hindi and English, including Tanglish and Hinglish, sent to the live app's voice endpoint.</p>
+      <table class="tight" style="margin-top:8px">
+        <tr><td>Errand understood fully</td><td class="num" style="white-space:nowrap;text-align:right">11 / 12</td></tr>
+        <tr><td>Language detected</td><td class="num" style="white-space:nowrap;text-align:right">12 / 12</td></tr>
+        <tr><td>Place found (7 saved family places, 4 offered as map choices)</td><td class="num" style="white-space:nowrap;text-align:right">11 / 11</td></tr>
+        <tr><td>Who should do it (named person or anyone)</td><td class="num" style="white-space:nowrap;text-align:right">12 / 12</td></tr>
+        <tr><td>Missing place or task asked for, not invented</td><td class="num" style="white-space:nowrap;text-align:right">2 / 2</td></tr>
+      </table>
+      <p style="margin-top:8px;font-size:14px"><strong>One miss:</strong> "முழம்" (a jasmine length) became "muranam" in the English summary; the Tamil words were kept. <strong>Fix next:</strong> speed. The first request after idle took 90 s, then a median of 12 s.</p>
+      <p class="src">Voices were generated with Sarvam text-to-speech, not recorded from people. A test with real family members is next.</p>
     </div>
   </div>
   <div class="footer"><span>Ninaivu · Team Astra</span><span>13</span></div>
@@ -406,8 +415,8 @@
   <div class="spacer"></div>
   <div class="grid3">
     <div><p><strong>Code</strong><br>github.com/abishekpriyanm/Ninaivu<br>Runs with docker compose up</p></div>
-    <div><p><strong>Demo video</strong><br><span class="todo">[YouTube link]</span></p></div>
-    <div><p><strong>Try it</strong><br><span class="todo">[live URL]</span><br>Opens the demo family, no sign-up</p></div>
+    <div><p><strong>Demo video</strong><br><a href="https://youtu.be/umdaMz71_Zk" style="color:inherit">youtu.be/umdaMz71_Zk</a></p></div>
+    <div><p><strong>Try it</strong><br><a href="https://ninaivu.abishekpriyan.dev/" style="color:inherit">ninaivu.abishekpriyan.dev</a><br>Opens the demo family, no sign-up</p></div>
   </div>
   <div class="footer"><span>Team Astra · Build for Bharat 2026</span><span>15</span></div>
 </section>
@@ -415,8 +424,8 @@
 <!-- 15 · Sources -->
 <section class="slide">
   <p class="kicker">Sources</p>
-  <h2 style="font-size:32px">Every number in this deck, and where it comes from.</h2>
-  <table>
+  <h2 class="tight" style="font-size:28px">Every number in this deck, and where it comes from.</h2>
+  <table class="tight sources">
     <tr><th style="width:38%">Figure</th><th>Source</th></tr>
     <tr><td>Tamil mother tongue: about 6.9 crore (69 million); Hindi: 43.63% of the population (about 52.8 crore)</td><td>Census of India 2011, language data (ORGI), censusindia.gov.in; summarised in Scroll.in, "Nine charts that explain the 2011 language census" (2018)</td></tr>
     <tr><td>India households: about 24.7 crore; Tamil Nadu households: about 1.85 crore</td><td>Census of India 2011, household tables (censusindia.gov.in)</td></tr>
@@ -427,6 +436,7 @@
     <tr><td>Sarvam models, languages and limits</td><td>docs.sarvam.ai API reference (speech-to-text, chat completions, text-to-speech), checked 29 Nov 2026</td></tr>
     <tr><td>Sarvam Voice Agents: outbound and inbound calls, from ₹3 per minute; works with Exotel, Twilio, Plivo and others</td><td>Sarvam AI, Voice Agents product page and docs.sarvam.ai (formerly Samvaad), checked 29 Nov 2026</td></tr>
     <tr><td>Telephony: outbound calls billed per answered minute; about ₹0.85 to ₹1.50 per minute</td><td>Exotel developer docs, billing and pricing model; per-minute range is a third-party estimate (edesy.in, 2026), not a list price</td></tr>
+    <tr><td>Sample test results (slide 13)</td><td>Team Astra, 12 clips sent to ninaivu.abishekpriyan.dev on 30 Nov 2026; cases and results in VOICE_SAMPLE_TEST.md in the repo</td></tr>
     <tr><td>Pilot targets</td><td>Team Astra's Round 1 impact plan; these are goals, not results</td></tr>
   </table>
   <div class="footer"><span>Ninaivu · Team Astra</span><span>16</span></div>

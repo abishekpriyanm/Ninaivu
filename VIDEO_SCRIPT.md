@@ -35,3 +35,72 @@
 - [ ] Check the length on YouTube: **≤ 3:00**.
 - [ ] Upload as **Unlisted**, then open the link in a logged-out window.
 - [ ] Put the YouTube link in the deck (slides 1 and 15), and fill deck slide 13's user-test placeholders with the same numbers used at 2:25. Then run `scripts/build-deck.sh --final`.
+
+## YouTube upload
+
+### Title (77 characters; limit 100)
+
+```text
+Ninaivu (நினைவு): Voice-first family errand reminders | Build for Bharat demo
+```
+
+### Description
+
+Paste as is, then replace the two `[…]` links. The timestamps become YouTube chapters: they start at 0:00, there are at least three, and each is at least 10 seconds long.
+
+```text
+Say an errand once, in your own language. Whoever in the family reaches that place hears it, and answers by voice.
+
+Ninaivu (நினைவு, "memory" in Tamil) is a voice-first family errand reminder, built by Team Astra for Build for Bharat (Round 2).
+
+In this demo:
+• Amma speaks an errand in Tamil. Ninaivu reads it back and she confirms by saying "yes".
+• The errand appears on every family member's phone within 3 seconds.
+• When Appa reaches Pudupet, Ninaivu speaks the reminder in Tamil and he accepts by voice. The first to accept wins, so nobody buys it twice.
+• Didi speaks in Hindi, and Appa still hears it in Tamil.
+
+Chapters
+0:00 The problem
+0:20 Speak an errand in Tamil
+0:50 Confirm by voice
+1:05 Shared with the family
+1:25 Reminder on arrival
+1:45 Answer by voice
+1:58 Hindi to Tamil
+2:25 Tested with real people
+2:37 What's next
+
+Try it (no sign-up, opens a demo family): https://ninaivu.abishekpriyan.dev/
+Code (runs with docker compose up, no keys needed): https://github.com/abishekpriyanm/Ninaivu
+
+Built with Sarvam AI (speech-to-text, language model and text-to-speech in Indian languages), OpenStreetMap, Next.js and PostgreSQL.
+
+#BuildForBharat #VoiceAI #Tamil
+```
+
+### Settings
+
+| Setting | Set to | Why |
+|---|---|---|
+| Visibility | **Unlisted** | The rules accept public or unlisted; unlisted keeps it out of search but anyone with the link can watch. Not Private: the automated check can't open it. |
+| Audience | **No, it's not made for kids** | "Made for kids" turns off comments, the mini-player and some playback features. |
+| Altered or synthetic content | **No** | The app's spoken voice is plainly a product feature, not a real person made to say something. Answer **Yes** only if the narrator's voice is an AI copy of a real person. |
+| Paid promotion | Leave unticked | No sponsor. |
+| Thumbnail | A frame of the two phones with the Tamil reminder on Appa's screen | The auto-picked frame is often a blurry transition. |
+| Playlists | None | — |
+| Tags | `Ninaivu, Build for Bharat, voice AI, Tamil, Hindi, Sarvam AI, family reminders, location reminder` | Only a small help for search. |
+| Video language | **English** | The narration is English. |
+| Caption certification | **None** | Shown only for US TV content. |
+| Subtitles | Upload the English `.srt`, or tick burned-in captions in the editor | Judges must understand the Tamil and Hindi lines. Burning them into the video also works if the `.srt` is skipped. |
+| Licence | Standard YouTube Licence | — |
+| Allow embedding | **On** | Lets the hackathon page or deck show it inline. |
+| Category | **Science & Technology** | — |
+| Comments | On, or "Hold potentially inappropriate comments for review" | Either is fine. |
+| Recording date and location | Optional | — |
+
+### Check before you paste the link
+
+- [ ] Open the link in a logged-out (private) window: it plays.
+- [ ] The length under the player is **3:00 or less**.
+- [ ] HD processing has finished (the gear menu shows 1080p). It can take a few minutes after upload.
+- [ ] The chapter markers show on the progress bar.

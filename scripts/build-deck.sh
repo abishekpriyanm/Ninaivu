@@ -9,7 +9,8 @@ SRC="$ROOT/deck/ninaivu-deck.html"
 OUT="$ROOT/deck/Ninaivu-pitch-deck.pdf"
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 
-todos=$(grep -o 'class="todo"' "$SRC" | wc -l | tr -d ' ')
+# grep exits 1 when nothing matches; under pipefail that would stop the script once every placeholder is filled.
+todos=$( { grep -o 'class="todo"' "$SRC" || true; } | wc -l | tr -d ' ')
 if [ "$todos" -gt 0 ]; then
   echo "Placeholders left to fill in deck/ninaivu-deck.html: $todos"
   grep -n 'class="todo"' "$SRC" | sed 's/^/  line /' | cut -c1-140
